@@ -1,0 +1,31 @@
+# Environment secrets — NEVER commit these
+.env.local
+.env*.local
+
+# Next.js build output
+.next/
+out/
+
+# Node.js dependencies
+node_modules/
+
+# Supabase local development state
+/supabase/.branches
+/supabase/.temp
+/supabase/.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# TypeScript build info
+*.tsbuildinfo
+next-env.d.ts
+
+# Claude Code local files (conversation logs, settings)
+.claude/
+*.txt
