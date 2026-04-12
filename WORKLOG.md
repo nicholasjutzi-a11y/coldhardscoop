@@ -306,3 +306,16 @@ The middleware creates anonymous sessions for every visitor, but this feature is
 That's it. Once enabled, every visitor to the site will automatically get an anonymous session and can submit reviews without signing up. Without this, the session cookie is never set and the middleware fails silently.
 
 After you enable this, **Halt Point 3 is complete** and the site is ready for Vercel deployment.
+
+---
+
+## [2026-04-12] Decision — Supabase Bot and Abuse Protection (CAPTCHA) NOT Enabled
+
+**Decision:** Do not enable the CAPTCHA toggle under Supabase Dashboard → Authentication → Attack Protection.
+
+**Reasoning:**
+- Enabling this setting adds CAPTCHA to Supabase's Auth endpoints (sign-in, sign-up, etc.).
+- Our anonymous auth happens **server-side in Next.js middleware** — it calls `signInAnonymously()` automatically for every new visitor. A server-side process cannot complete a CAPTCHA challenge, so enabling this would silently break anonymous sessions for all visitors.
+- The hCaptcha secret field in the dashboard was also empty — even if we tried to enable it, it would not function without registering for hCaptcha and obtaining a secret key.
+- **Bot protection already exists where it matters:** the Edge Function rate-limits review submissions to 3 per hour per IP via Upstash Redis. That is the actual attack surface (spam reviews), not the auth layer.
+- A `TurnstileWidget.tsx` component (Cloudflare Turnstile) is already built into the codebase and can be wired into the review form in the future if stricter CAPTCHA enforcement is ever needed at the submission level.
