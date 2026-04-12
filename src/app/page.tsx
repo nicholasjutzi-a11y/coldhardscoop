@@ -1,46 +1,11 @@
 import Link from "next/link";
-import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { SearchBar } from "@/components/ui/SearchBar";
-import type { Product } from "@/types/database";
+import { ProductCard } from "@/components/product/ProductCard";
+import type { Product, TieredScores } from "@/types/database";
 
 // Homepage — always fresh (no caching) so new products appear immediately.
 export const dynamic = "force-dynamic";
-
-function ProductCard({ product }: { product: Product }) {
-  return (
-    <Link
-      href={`/product/${product.id}`}
-      className="group bg-white rounded-xl border border-gray-100 shadow-sm
-                 hover:shadow-md hover:border-blue-200 transition-all p-4 flex flex-col gap-3"
-    >
-      {/* Image */}
-      <div className="aspect-square bg-blue-50 rounded-lg flex items-center justify-center overflow-hidden">
-        {product.image_url ? (
-          <Image
-            src={product.image_url}
-            alt={product.name}
-            width={160}
-            height={160}
-            className="object-contain group-hover:scale-105 transition-transform"
-          />
-        ) : (
-          <span className="text-5xl">🍦</span>
-        )}
-      </div>
-
-      {/* Name + Brand */}
-      <div>
-        <p className="text-xs font-medium text-blue-700 uppercase tracking-wide">
-          {product.brand}
-        </p>
-        <p className="text-sm font-semibold text-gray-800 mt-0.5 leading-snug line-clamp-2">
-          {product.name}
-        </p>
-      </div>
-    </Link>
-  );
-}
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -52,6 +17,20 @@ export default async function HomePage() {
     .limit(12);
 
   const products: Product[] = recentProducts ?? [];
+
+  // Fetch tiered scores for all displayed products in one query
+  let scoresMap: Record<string, TieredScores> = {};
+  if (products.length > 0) {
+    const ids = products.map((p) => p.id);
+    const { data: scoresData } = await supabase
+      .from("product_tiered_scores")
+      .select("*")
+      .in("product_id", ids);
+
+    scoresMap = Object.fromEntries(
+      (scoresData ?? []).map((s) => [s.product_id!, s])
+    );
+  }
 
   return (
     <div className="space-y-10">
@@ -98,7 +77,11 @@ export default async function HomePage() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                scores={scoresMap[product.id] ?? null}
+              />
             ))}
           </div>
         )}

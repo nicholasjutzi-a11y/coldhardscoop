@@ -319,3 +319,18 @@ After you enable this, **Halt Point 3 is complete** and the site is ready for Ve
 - The hCaptcha secret field in the dashboard was also empty — even if we tried to enable it, it would not function without registering for hCaptcha and obtaining a secret key.
 - **Bot protection already exists where it matters:** the Edge Function rate-limits review submissions to 3 per hour per IP via Upstash Redis. That is the actual attack surface (spam reviews), not the auth layer.
 - A `TurnstileWidget.tsx` component (Cloudflare Turnstile) is already built into the codebase and can be wired into the review form in the future if stricter CAPTCHA enforcement is ever needed at the submission level.
+
+---
+
+## [2026-04-12] Login / Sign Up — Built, Needs Manual Test Before Go-Live
+
+**[ACTION NEEDED — before launching to production]**
+
+Login and signup were built and error handling was verified (invalid credentials shows correct error message). However, a full end-to-end test with a real account was not completed. Before going live, manually verify:
+
+1. Go to `/auth` and create a new account with a real email
+2. Check that the confirmation email arrives
+3. Click the confirmation link
+4. Sign back in — nav should switch from "Log in" to showing your email + "Log out"
+5. Click "Log out" — nav should return to "Log in"
+6. Confirm that any reviews left while anonymous are still attached to the account after upgrading
