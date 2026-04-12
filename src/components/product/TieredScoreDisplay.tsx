@@ -23,7 +23,7 @@ function TierRow({ label, description, avg, count }: TierRowProps) {
         {avg !== null ? (
           <>
             <StarRating rating={avg} size={18} />
-            <span className="text-lg font-bold text-amber-600 tabular-nums w-10 text-right">
+            <span className="text-lg font-bold text-blue-700 tabular-nums w-10 text-right">
               {avg.toFixed(1)}
             </span>
             <span className="text-xs text-gray-400 w-20 text-right">

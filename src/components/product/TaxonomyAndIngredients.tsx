@@ -18,8 +18,8 @@ export function TaxonomyAndIngredients({ tags }: TaxonomyAndIngredientsProps) {
           <Link
             key={tag.id}
             href={`/search?tag=${encodeURIComponent(tag.name)}`}
-            className="px-3 py-1 text-sm rounded-full bg-amber-50 text-amber-800
-                       border border-amber-200 hover:bg-amber-100 hover:border-amber-400
+            className="px-3 py-1 text-sm rounded-full bg-coral-50 text-coral-700
+                       border border-coral-200 hover:bg-coral-100 hover:border-coral-400
                        transition-colors font-medium"
           >
             {tag.name}

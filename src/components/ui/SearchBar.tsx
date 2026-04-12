@@ -37,13 +37,13 @@ export function SearchBar({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
-          className="w-full pl-10 pr-4 py-3 rounded-xl border border-amber-200 bg-white
-                     focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent
+          className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 bg-white
+                     focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent
                      text-gray-800 placeholder-gray-400 text-base shadow-sm"
         />
         <button
           type="submit"
-          className="absolute right-2 bg-amber-500 hover:bg-amber-600 text-white
+          className="absolute right-2 bg-blue-700 hover:bg-blue-800 text-white
                      px-4 py-1.5 rounded-lg text-sm font-medium transition-colors"
         >
           Search
