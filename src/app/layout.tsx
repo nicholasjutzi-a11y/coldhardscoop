@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { signOutAction } from "@/app/auth/actions";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"] });
@@ -29,11 +31,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const isSignedIn = !!user?.email;
+
   return (
     <html lang="en">
       <body className={`${geist.className} min-h-screen flex flex-col`}>
@@ -46,13 +52,35 @@ export default function RootLayout({
             >
               🍦 Cold Hard Scoop
             </Link>
-            <div className="flex gap-4 text-sm">
+            <div className="flex items-center gap-4 text-sm">
               <Link
                 href="/search"
                 className="text-gray-600 hover:text-blue-600 transition-colors"
               >
                 Browse
               </Link>
+              {isSignedIn ? (
+                <div className="flex items-center gap-3">
+                  <span className="text-gray-500 hidden sm:block truncate max-w-[160px]">
+                    {user.email}
+                  </span>
+                  <form action={signOutAction}>
+                    <button
+                      type="submit"
+                      className="text-gray-500 hover:text-blue-600 transition-colors"
+                    >
+                      Log out
+                    </button>
+                  </form>
+                </div>
+              ) : (
+                <Link
+                  href="/auth"
+                  className="text-gray-600 hover:text-blue-600 transition-colors"
+                >
+                  Log in
+                </Link>
+              )}
               <Link
                 href="/submit"
                 className="bg-blue-700 text-white px-3 py-1.5 rounded-lg hover:bg-blue-800 transition-colors font-medium"
