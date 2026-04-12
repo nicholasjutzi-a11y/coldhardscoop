@@ -130,7 +130,7 @@ export function ReviewForm({ productId, onSuccess }: ReviewFormProps) {
         placeholder="Share your thoughts (optional)..."
         rows={3}
         className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2
-                   focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none
+                   focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none
                    placeholder-gray-400 text-gray-800"
       />
       {errors.content && (
@@ -152,7 +152,7 @@ export function ReviewForm({ productId, onSuccess }: ReviewFormProps) {
       <button
         type="submit"
         disabled={submitting || selectedRating === 0}
-        className="bg-amber-500 hover:bg-amber-600 disabled:bg-gray-300 disabled:cursor-not-allowed
+        className="bg-blue-700 hover:bg-blue-800 disabled:bg-gray-300 disabled:cursor-not-allowed
                    text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
       >
         {submitting ? "Submitting..." : "Submit Review"}

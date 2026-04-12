@@ -19,7 +19,7 @@ const TIER_LABELS: Record<UserTier, string> = {
 const TIER_BADGE_CLASSES: Record<UserTier, string> = {
   anonymous: "bg-gray-100 text-gray-600",
   member:    "bg-blue-50 text-blue-700",
-  professional: "bg-amber-50 text-amber-700",
+  professional: "bg-coral-50 text-coral-700",
 };
 
 // Shows the review list for a product and the form to add a new review.

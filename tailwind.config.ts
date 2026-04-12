@@ -10,19 +10,14 @@ const config: Config = {
     extend: {
       colors: {
         // Cold Hard Scoop brand palette
-        "ice-blue": {
-          50: "#f0f9ff",
-          100: "#e0f2fe",
-          500: "#0ea5e9",
-          600: "#0284c7",
-          700: "#0369a1",
-        },
-        "scoop-brown": {
-          50: "#fdf8f0",
-          100: "#faefd8",
-          500: "#c97c2a",
-          600: "#b05e1a",
-          700: "#8a4a14",
+        coral: {
+          50:  "#fff1ee",
+          100: "#ffe4dd",
+          200: "#ffc9bb",
+          400: "#f87355",
+          500: "#e8472a",
+          600: "#c93a20",
+          700: "#a82e18",
         },
       },
     },

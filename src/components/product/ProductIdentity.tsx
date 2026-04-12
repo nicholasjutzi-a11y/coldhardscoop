@@ -30,7 +30,7 @@ export function ProductIdentity({ product, retailerLinks }: ProductIdentityProps
             className="rounded-xl object-contain bg-white border border-gray-100 shadow-sm"
           />
         ) : (
-          <div className="w-48 h-48 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-5xl">
+          <div className="w-48 h-48 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-5xl">
             🍦
           </div>
         )}
@@ -39,7 +39,7 @@ export function ProductIdentity({ product, retailerLinks }: ProductIdentityProps
       {/* Name, brand, buy links */}
       <div className="flex flex-col gap-3">
         <div>
-          <p className="text-sm font-medium text-amber-600 uppercase tracking-wide">
+          <p className="text-sm font-medium text-coral-500 uppercase tracking-wide">
             {product.brand}
           </p>
           <h1 className="text-2xl font-bold text-gray-900 mt-1">{product.name}</h1>
@@ -62,7 +62,7 @@ export function ProductIdentity({ product, retailerLinks }: ProductIdentityProps
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
                            bg-white border border-gray-200 rounded-lg text-gray-700
-                           hover:border-amber-400 hover:text-amber-700 transition-colors shadow-sm"
+                           hover:border-blue-400 hover:text-blue-700 transition-colors shadow-sm"
               >
                 {retailerLabels[link.retailer_name] ?? link.retailer_name}
                 <ExternalLink size={13} />

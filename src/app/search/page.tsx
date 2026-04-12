@@ -88,7 +88,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
       {/* Results */}
       {products.length === 0 ? (
-        <div className="text-center py-16 bg-amber-50 rounded-xl border border-dashed border-amber-200">
+        <div className="text-center py-16 bg-blue-50 rounded-xl border border-dashed border-blue-200">
           <p className="text-4xl mb-3">🔍</p>
           <p className="font-semibold text-gray-700">No products found</p>
           <p className="text-sm text-gray-500 mt-1 mb-4">
@@ -96,8 +96,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </p>
           <Link
             href="/submit"
-            className="inline-block bg-amber-500 text-white px-4 py-2 rounded-lg
-                       text-sm font-medium hover:bg-amber-600 transition-colors"
+            className="inline-block bg-blue-700 text-white px-4 py-2 rounded-lg
+                       text-sm font-medium hover:bg-blue-800 transition-colors"
           >
             Add a Product
           </Link>
@@ -109,9 +109,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               key={product.id}
               href={`/product/${product.id}`}
               className="group bg-white rounded-xl border border-gray-100 shadow-sm
-                         hover:shadow-md hover:border-amber-200 transition-all p-4 flex flex-col gap-3"
+                         hover:shadow-md hover:border-blue-200 transition-all p-4 flex flex-col gap-3"
             >
-              <div className="aspect-square bg-amber-50 rounded-lg flex items-center justify-center overflow-hidden">
+              <div className="aspect-square bg-blue-50 rounded-lg flex items-center justify-center overflow-hidden">
                 {product.image_url ? (
                   <Image
                     src={product.image_url}
@@ -125,7 +125,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 )}
               </div>
               <div>
-                <p className="text-xs font-medium text-amber-600 uppercase tracking-wide">
+                <p className="text-xs font-medium text-coral-500 uppercase tracking-wide">
                   {product.brand}
                 </p>
                 <p className="text-sm font-semibold text-gray-800 mt-0.5 leading-snug line-clamp-2">

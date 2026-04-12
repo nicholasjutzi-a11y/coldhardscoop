@@ -95,7 +95,7 @@ export function ProductSubmitForm() {
           {...register("name")}
           placeholder="e.g. Chocolate Chip Cookie Dough"
           className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm
-                     focus:outline-none focus:ring-2 focus:ring-amber-400"
+                     focus:outline-none focus:ring-2 focus:ring-blue-400"
         />
         {errors.name && (
           <p className="text-xs text-red-500 mt-1">{errors.name.message}</p>
@@ -111,7 +111,7 @@ export function ProductSubmitForm() {
           {...register("brand")}
           placeholder="e.g. Ben & Jerry's"
           className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm
-                     focus:outline-none focus:ring-2 focus:ring-amber-400"
+                     focus:outline-none focus:ring-2 focus:ring-blue-400"
         />
         {errors.brand && (
           <p className="text-xs text-red-500 mt-1">{errors.brand.message}</p>
@@ -131,7 +131,7 @@ export function ProductSubmitForm() {
           {...register("retailer_url")}
           placeholder="https://www.walmart.com/ip/..."
           className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm
-                     focus:outline-none focus:ring-2 focus:ring-amber-400"
+                     focus:outline-none focus:ring-2 focus:ring-blue-400"
         />
         {canonicalized && (
           <p className="text-xs text-green-600 mt-1">
@@ -155,7 +155,7 @@ export function ProductSubmitForm() {
           placeholder="The description from the manufacturer's packaging or website..."
           rows={3}
           className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm
-                     focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
+                     focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
         />
         {errors.manufacturer_desc && (
           <p className="text-xs text-red-500 mt-1">
@@ -174,7 +174,7 @@ export function ProductSubmitForm() {
           {...register("image_url")}
           placeholder="https://..."
           className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm
-                     focus:outline-none focus:ring-2 focus:ring-amber-400"
+                     focus:outline-none focus:ring-2 focus:ring-blue-400"
         />
         {errors.image_url && (
           <p className="text-xs text-red-500 mt-1">{errors.image_url.message}</p>
@@ -199,7 +199,7 @@ export function ProductSubmitForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full bg-amber-500 hover:bg-amber-600 disabled:bg-gray-300
+        className="w-full bg-blue-700 hover:bg-blue-800 disabled:bg-gray-300
                    disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg
                    transition-colors text-sm"
       >
