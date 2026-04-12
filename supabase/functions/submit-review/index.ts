@@ -65,6 +65,21 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // ── Step 2b: Per-submission cooldown (30 seconds between reviews) ────────
+    // Prevents burst spam — a user can't fire off 3 reviews in rapid succession
+    // even if they haven't hit the hourly cap yet.
+    const cooldownKey = `coldhardscoop:review-cooldown:${clientIp}`;
+    const cooldownTtl = await redis.ttl(cooldownKey);
+    if (cooldownTtl > 0) {
+      return new Response(
+        JSON.stringify({
+          error: "cooldown",
+          retry_after: cooldownTtl,
+        }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // ── Step 3: Validate the Authorization header ────────────────────────────
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
@@ -183,7 +198,10 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // ── Step 7: Return the created review ────────────────────────────────────
+    // ── Step 7: Start the 30-second cooldown for this IP ────────────────────
+    await redis.set(cooldownKey, "1", { ex: 30 });
+
+    // ── Step 8: Return the created review ────────────────────────────────────
     return new Response(
       JSON.stringify({
         data: newReview,

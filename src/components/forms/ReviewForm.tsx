@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -27,7 +27,18 @@ export function ReviewForm({ productId, userTier, onSuccess }: ReviewFormProps) 
   const [hoveredStar, setHoveredStar] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [rateLimited, setRateLimited] = useState(false);
+  const [hourlyLimited, setHourlyLimited] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const cooldownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Tick the cooldown counter down every second
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    cooldownRef.current = setInterval(() => {
+      setCooldownSeconds((s) => (s <= 1 ? 0 : s - 1));
+    }, 1000);
+    return () => { if (cooldownRef.current) clearInterval(cooldownRef.current); };
+  }, [cooldownSeconds]);
 
   const {
     register,
@@ -42,11 +53,12 @@ export function ReviewForm({ productId, userTier, onSuccess }: ReviewFormProps) 
   });
 
   const selectedRating = watch("rating");
+  const isCoolingDown = cooldownSeconds > 0;
 
   async function onSubmit(values: FormValues) {
     setSubmitting(true);
     setError(null);
-    setRateLimited(false);
+    setHourlyLimited(false);
 
     const supabase = createClient();
     const { data: { session } } = await supabase.auth.getSession();
@@ -74,7 +86,13 @@ export function ReviewForm({ productId, userTier, onSuccess }: ReviewFormProps) 
     const json = await res.json();
 
     if (res.status === 429) {
-      setRateLimited(true);
+      if (json.error === "cooldown") {
+        // Per-submission cooldown — start the countdown from the server's TTL
+        setCooldownSeconds(json.retry_after as number);
+      } else {
+        // Hourly cap hit
+        setHourlyLimited(true);
+      }
       setSubmitting(false);
       return;
     }
@@ -88,6 +106,8 @@ export function ReviewForm({ productId, userTier, onSuccess }: ReviewFormProps) 
     onSuccess(json.data as Review);
     reset({ rating: 0, content: "" });
     setSubmitting(false);
+    // Start the post-success cooldown
+    setCooldownSeconds(30);
   }
 
   return (
@@ -148,12 +168,23 @@ export function ReviewForm({ productId, userTier, onSuccess }: ReviewFormProps) 
         </p>
       )}
 
-      {/* Feedback messages */}
-      {rateLimited && (
+      {/* Cooldown notice */}
+      {isCoolingDown && (
+        <div className="text-sm text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
+          You have{" "}
+          <span className="font-semibold tabular-nums">{cooldownSeconds}</span>
+          {" "}second{cooldownSeconds !== 1 ? "s" : ""} before you can post another review.
+          This is to cut down on spam from bots, bad actors, and companies.
+        </div>
+      )}
+
+      {/* Hourly cap notice */}
+      {hourlyLimited && (
         <p className="text-sm text-orange-600 bg-orange-50 border border-orange-200 rounded-lg px-3 py-2">
           You&apos;ve submitted 3 reviews this hour. Please wait before submitting again.
         </p>
       )}
+
       {error && (
         <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
           {error}
@@ -162,11 +193,11 @@ export function ReviewForm({ productId, userTier, onSuccess }: ReviewFormProps) 
 
       <button
         type="submit"
-        disabled={submitting || selectedRating === 0}
+        disabled={submitting || selectedRating === 0 || isCoolingDown}
         className="bg-blue-700 hover:bg-blue-800 disabled:bg-gray-300 disabled:cursor-not-allowed
                    text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
       >
-        {submitting ? "Submitting..." : "Submit Review"}
+        {submitting ? "Submitting..." : isCoolingDown ? `Wait ${cooldownSeconds}s…` : "Submit Review"}
       </button>
     </form>
   );
