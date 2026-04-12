@@ -31,7 +31,7 @@ function ProductCard({ product }: { product: Product }) {
 
       {/* Name + Brand */}
       <div>
-        <p className="text-xs font-medium text-coral-500 uppercase tracking-wide">
+        <p className="text-xs font-medium text-blue-700 uppercase tracking-wide">
           {product.brand}
         </p>
         <p className="text-sm font-semibold text-gray-800 mt-0.5 leading-snug line-clamp-2">

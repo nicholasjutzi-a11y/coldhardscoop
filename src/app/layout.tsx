@@ -55,7 +55,7 @@ export default function RootLayout({
               </Link>
               <Link
                 href="/submit"
-                className="bg-coral-500 text-white px-3 py-1.5 rounded-lg hover:bg-coral-600 transition-colors font-medium"
+                className="bg-blue-700 text-white px-3 py-1.5 rounded-lg hover:bg-blue-800 transition-colors font-medium"
               >
                 + Add Product
               </Link>

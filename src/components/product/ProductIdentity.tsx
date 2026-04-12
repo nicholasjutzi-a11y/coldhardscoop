@@ -39,7 +39,7 @@ export function ProductIdentity({ product, retailerLinks }: ProductIdentityProps
       {/* Name, brand, buy links */}
       <div className="flex flex-col gap-3">
         <div>
-          <p className="text-sm font-medium text-coral-500 uppercase tracking-wide">
+          <p className="text-sm font-medium text-blue-700 uppercase tracking-wide">
             {product.brand}
           </p>
           <h1 className="text-2xl font-bold text-gray-900 mt-1">{product.name}</h1>
