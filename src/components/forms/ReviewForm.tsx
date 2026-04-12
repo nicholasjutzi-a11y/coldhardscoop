@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import type { Review } from "@/types/database";
+import type { Review, UserTier } from "@/types/database";
 
 const schema = z.object({
   rating: z.number().int().min(1, "Please select a rating").max(5),
@@ -17,11 +17,13 @@ type FormValues = z.infer<typeof schema>;
 
 interface ReviewFormProps {
   productId: string;
+  userTier: UserTier;
   onSuccess: (review: Review) => void;
 }
 
 // Star selector + optional text box. Submits directly to the Edge Function.
-export function ReviewForm({ productId, onSuccess }: ReviewFormProps) {
+export function ReviewForm({ productId, userTier, onSuccess }: ReviewFormProps) {
+  const canWriteReview = userTier !== "anonymous";
   const [hoveredStar, setHoveredStar] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -124,17 +126,26 @@ export function ReviewForm({ productId, onSuccess }: ReviewFormProps) {
         <p className="text-xs text-red-500">{errors.rating.message}</p>
       )}
 
-      {/* Optional written review */}
-      <textarea
-        {...register("content")}
-        placeholder="Share your thoughts (optional)..."
-        rows={3}
-        className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2
-                   focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none
-                   placeholder-gray-400 text-gray-800"
-      />
-      {errors.content && (
-        <p className="text-xs text-red-500">{errors.content.message}</p>
+      {/* Written review — members and pros only */}
+      {canWriteReview ? (
+        <>
+          <textarea
+            {...register("content")}
+            placeholder="Share your thoughts (optional)..."
+            rows={3}
+            className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2
+                       focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none
+                       placeholder-gray-400 text-gray-800"
+          />
+          {errors.content && (
+            <p className="text-xs text-red-500">{errors.content.message}</p>
+          )}
+        </>
+      ) : (
+        <p className="text-xs text-gray-400">
+          <a href="/auth" className="text-blue-600 hover:underline">Create a free account</a>
+          {" "}to leave a written review.
+        </p>
       )}
 
       {/* Feedback messages */}

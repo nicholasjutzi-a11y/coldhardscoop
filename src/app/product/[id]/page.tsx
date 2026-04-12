@@ -5,7 +5,7 @@ import { TieredScoreDisplay } from "@/components/product/TieredScoreDisplay";
 import { NutritionFactsLabel } from "@/components/product/NutritionFactsLabel";
 import { TaxonomyAndIngredients } from "@/components/product/TaxonomyAndIngredients";
 import { ReviewOrchestrator } from "@/components/product/ReviewOrchestrator";
-import type { Tag } from "@/types/database";
+import type { Tag, UserTier } from "@/types/database";
 
 interface ProductPageProps {
   params: Promise<{ id: string }>;
@@ -57,6 +57,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     tagsResult,
     retailerLinksResult,
     tieredScoresResult,
+    profileResult,
   ] = await Promise.all([
     supabase.from("products").select("*").eq("id", id).single(),
     supabase.from("nutrition_facts").select("*").eq("product_id", id).single(),
@@ -70,6 +71,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
       .select("*")
       .eq("product_id", id)
       .single(),
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return null;
+      return supabase.from("profiles").select("user_tier").eq("id", user.id).single();
+    }),
   ]);
 
   if (!productResult.data) {
@@ -82,6 +87,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const tags: Tag[] = (tagsResult.data?.map((row: any) => row.tags).filter(Boolean) as unknown as Tag[]) ?? [];
   const retailerLinks = retailerLinksResult.data ?? [];
   const tieredScores = tieredScoresResult.data ?? null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const userTier: UserTier = (profileResult as any)?.data?.user_tier ?? "anonymous";
 
   return (
     <div className="space-y-6">
@@ -102,7 +109,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </div>
 
       {/* Full-width reviews section */}
-      <ReviewOrchestrator productId={product.id} />
+      <ReviewOrchestrator productId={product.id} userTier={userTier} />
     </div>
   );
 }

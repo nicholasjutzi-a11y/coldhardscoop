@@ -8,6 +8,7 @@ import type { Review, UserTier } from "@/types/database";
 
 interface ReviewOrchestratorProps {
   productId: string;
+  userTier: UserTier;
 }
 
 const TIER_LABELS: Record<UserTier, string> = {
@@ -24,7 +25,7 @@ const TIER_BADGE_CLASSES: Record<UserTier, string> = {
 
 // Shows the review list for a product and the form to add a new review.
 // Runs on the client so the list updates immediately after submission.
-export function ReviewOrchestrator({ productId }: ReviewOrchestratorProps) {
+export function ReviewOrchestrator({ productId, userTier }: ReviewOrchestratorProps) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -54,7 +55,7 @@ export function ReviewOrchestrator({ productId }: ReviewOrchestratorProps) {
 
       {/* Submit form */}
       <div className="mb-6 pb-6 border-b border-gray-100">
-        <ReviewForm productId={productId} onSuccess={handleNewReview} />
+        <ReviewForm productId={productId} userTier={userTier} onSuccess={handleNewReview} />
       </div>
 
       {/* Review list */}

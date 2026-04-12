@@ -147,6 +147,16 @@ Deno.serve(async (req: Request) => {
 
     const tierAtTime = profile.user_tier;
 
+    // ── Step 5b: Enforce written-review restriction ──────────────────────────
+    // Anonymous users may submit a star rating but not written content.
+    // Members and professionals may submit both.
+    if (content && typeof content === "string" && content.trim().length > 0 && tierAtTime === "anonymous") {
+      return new Response(
+        JSON.stringify({ error: "Create a free account to leave a written review." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // ── Step 6: Insert the review using the service role key ─────────────────
     // The service role key bypasses RLS. This is the ONLY place in the codebase
     // that is allowed to use it. It must never appear in any src/ file.
