@@ -91,6 +91,7 @@ export type Database = {
           manufacturer_desc: string | null
           name: string
           search_vector: unknown
+          view_count: number
         }
         Insert: {
           brand: string
@@ -100,6 +101,7 @@ export type Database = {
           manufacturer_desc?: string | null
           name: string
           search_vector?: unknown
+          view_count?: number
         }
         Update: {
           brand?: string
@@ -109,6 +111,7 @@ export type Database = {
           manufacturer_desc?: string | null
           name?: string
           search_vector?: unknown
+          view_count?: number
         }
         Relationships: []
       }
@@ -243,7 +246,10 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      increment_view_count: {
+        Args: { p_product_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       user_tier_enum: "anonymous" | "member" | "professional"

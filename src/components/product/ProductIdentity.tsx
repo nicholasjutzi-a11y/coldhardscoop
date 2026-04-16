@@ -1,14 +1,15 @@
 import Image from "next/image";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Eye } from "lucide-react";
 import type { Product, RetailerLink } from "@/types/database";
 
 interface ProductIdentityProps {
   product: Product;
   retailerLinks: RetailerLink[];
+  viewCount?: number;
 }
 
 // The top section of a product page: image, name, brand, and buy links.
-export function ProductIdentity({ product, retailerLinks }: ProductIdentityProps) {
+export function ProductIdentity({ product, retailerLinks, viewCount = 0 }: ProductIdentityProps) {
   const retailerLabels: Record<string, string> = {
     amazon: "Amazon",
     walmart: "Walmart",
@@ -43,6 +44,12 @@ export function ProductIdentity({ product, retailerLinks }: ProductIdentityProps
             {product.brand}
           </p>
           <h1 className="text-2xl font-bold text-gray-900 mt-1">{product.name}</h1>
+          {viewCount > 0 && (
+            <p className="flex items-center gap-1 text-xs text-gray-400 mt-1">
+              <Eye size={12} />
+              {viewCount.toLocaleString()} {viewCount === 1 ? "view" : "views"}
+            </p>
+          )}
         </div>
 
         {product.manufacturer_desc && (
