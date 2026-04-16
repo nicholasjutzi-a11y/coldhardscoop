@@ -5,6 +5,7 @@ import { TieredScoreDisplay } from "@/components/product/TieredScoreDisplay";
 import { NutritionFactsLabel } from "@/components/product/NutritionFactsLabel";
 import { TaxonomyAndIngredients } from "@/components/product/TaxonomyAndIngredients";
 import { ReviewOrchestrator } from "@/components/product/ReviewOrchestrator";
+import { ViewCounter } from "@/components/product/ViewCounter";
 import type { Tag } from "@/types/database";
 
 interface ProductPageProps {
@@ -85,8 +86,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <div className="space-y-6">
+      {/* Increments view count on every real page visit, client-side */}
+      <ViewCounter productId={product.id} />
+
       {/* Product header */}
-      <ProductIdentity product={product} retailerLinks={retailerLinks} />
+      <ProductIdentity product={product} retailerLinks={retailerLinks} viewCount={product.view_count} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Left column */}

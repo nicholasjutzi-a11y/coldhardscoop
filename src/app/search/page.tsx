@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { SearchBar } from "@/components/ui/SearchBar";
-import type { Product } from "@/types/database";
+import { ProductCard } from "@/components/product/ProductCard";
+import type { Product, TieredScores } from "@/types/database";
 
 interface SearchPageProps {
   searchParams: Promise<{ q?: string; tag?: string }>;
@@ -17,6 +17,16 @@ export async function generateMetadata({ searchParams }: SearchPageProps) {
   return {
     title: query ? `"${query}" — Cold Hard Scoop` : "Browse — Cold Hard Scoop",
   };
+}
+
+function computeStats(scores: TieredScores | undefined): { avgRating: number | null; reviewCount: number } {
+  if (!scores) return { avgRating: null, reviewCount: 0 };
+  const counts = [scores.anonymous_count ?? 0, scores.member_count ?? 0, scores.professional_count ?? 0];
+  const avgs = [scores.anonymous_avg ?? 0, scores.member_avg ?? 0, scores.professional_avg ?? 0];
+  const reviewCount = counts.reduce((a, b) => a + b, 0);
+  if (reviewCount === 0) return { avgRating: null, reviewCount: 0 };
+  const weightedSum = counts.reduce((acc, count, i) => acc + count * avgs[i], 0);
+  return { avgRating: weightedSum / reviewCount, reviewCount };
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
@@ -65,6 +75,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     products = data ?? [];
   }
 
+  // Fetch tiered scores for the displayed products in one query
+  const productIds = products.map((p) => p.id);
+  const { data: scoresData } = productIds.length > 0
+    ? await supabase.from("product_tiered_scores").select("*").in("product_id", productIds)
+    : { data: [] };
+
+  const scoreMap = new Map((scoresData ?? []).map((s) => [s.product_id!, s]));
+
   const heading = tagFilter
     ? `Tag: "${tagFilter}"`
     : query
@@ -104,36 +122,17 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {products.map((product) => (
-            <Link
-              key={product.id}
-              href={`/product/${product.id}`}
-              className="group bg-white rounded-xl border border-gray-100 shadow-sm
-                         hover:shadow-md hover:border-blue-200 transition-all p-4 flex flex-col gap-3"
-            >
-              <div className="aspect-square bg-blue-50 rounded-lg flex items-center justify-center overflow-hidden">
-                {product.image_url ? (
-                  <Image
-                    src={product.image_url}
-                    alt={product.name}
-                    width={160}
-                    height={160}
-                    className="object-contain group-hover:scale-105 transition-transform"
-                  />
-                ) : (
-                  <span className="text-5xl">🍦</span>
-                )}
-              </div>
-              <div>
-                <p className="text-xs font-medium text-blue-700 uppercase tracking-wide">
-                  {product.brand}
-                </p>
-                <p className="text-sm font-semibold text-gray-800 mt-0.5 leading-snug line-clamp-2">
-                  {product.name}
-                </p>
-              </div>
-            </Link>
-          ))}
+          {products.map((product) => {
+            const { avgRating, reviewCount } = computeStats(scoreMap.get(product.id));
+            return (
+              <ProductCard
+                key={product.id}
+                product={product}
+                avgRating={avgRating}
+                reviewCount={reviewCount}
+              />
+            );
+          })}
         </div>
       )}
     </div>
